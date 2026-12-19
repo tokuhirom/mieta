@@ -8,21 +8,34 @@ on:
 permissions:
   contents: write
   pull-requests: write
+  actions: write
 
 jobs:
   tagpr:
     runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.tagpr.outputs.tag }}
     steps:
-      - uses: actions/create-github-app-token@d72941d797fd3113feb6b93fd0dec494b13a2547 # v1.12.0
-        id: app-token
-        with:
-          app-id: ${{ vars.TAGPR_APP_ID }}
-          private-key: ${{ secrets.TAGPR_APP_PRIVATE_KEY }}
-
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
-        with:
-          token: ${{ steps.app-token.outputs.token }}
 
-      - uses: Songmu/tagpr@da82ed6743aec90049892070edd5561335904a9e # v1.17.0
+      - uses: Songmu/tagpr@73186501bab29a71f1a712b7b2268ee84ba29ed4 # v1.22.1
+        id: tagpr
         env:
-          GITHUB_TOKEN: ${{ steps.app-token.outputs.token }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      # GITHUB_TOKEN で作られた PR では pull_request イベントが発火しないため、
+      # CI (go.yml) を workflow_dispatch で明示的に走らせる
+      - name: Trigger CI on release PR
+        if: steps.tagpr.outputs.pull_request != ''
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          HEAD_REF: ${{ fromJSON(steps.tagpr.outputs.pull_request).head.ref }}
+        run: gh workflow run go.yml --repo "$GITHUB_REPOSITORY" --ref "$HEAD_REF"
+
+  # GITHUB_TOKEN で push したタグでは release.yml が発火しないため、ここから呼び出す
+  release:
+    needs: tagpr
+    if: needs.tagpr.outputs.tag != ''
+    uses: ./.github/workflows/release.yml
+    with:
+      tag: ${{ needs.tagpr.outputs.tag }}
