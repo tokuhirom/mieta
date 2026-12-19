@@ -1,5 +1,10 @@
 # Changelog
 
+## [v0.0.4](https://github.com/tokuhirom/mieta/compare/v0.0.3...v0.0.4) - 2026-12-19
+
+- tagpr を GitHub App ではなく GITHUB_TOKEN で動かす by @tokuhirom in https://github.com/tokuhirom/mieta/pull/23
+- Immutable Releases に対応したリリース手順に変更する by @tokuhirom in https://github.com/tokuhirom/mieta/pull/26
+
 ## [v0.0.3](https://github.com/tokuhirom/mieta/compare/v0.0.2...v0.0.3) - 2026-07-12
 - Bump golang.org/x/image from 0.38.0 to 0.41.0 by @dependabot[bot] in https://github.com/tokuhirom/mieta/pull/21
 - Bump golang.org/x/net from 0.38.0 to 0.55.0 by @dependabot[bot] in https://github.com/tokuhirom/mieta/pull/20
