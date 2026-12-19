@@ -18,9 +18,7 @@ archives:
       - goos: windows
         format: zip
 
+# tagpr はリリースを作らない(.tagpr の release = false)ので、リリースノートは
+# GoReleaser が GitHub の自動生成ノートで作る(これまで tagpr が作っていたものと同じ)。
 changelog:
-  sort: asc
-  filters:
-    exclude:
-      - "^docs:"
-      - "^test:"
+  use: github-native
